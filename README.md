@@ -67,5 +67,4 @@ B.Tech Mini Project
 Computer Science and Engineering (AIML)  
 GLA University, Mathura
 
----
 **Note:** The current prototype uses illustrative pricing and simulated network metrics. Proposed enhancements are subject to implementation and testing.
