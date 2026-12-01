@@ -1,0 +1,52 @@
+{
+    "routes": [
+        {
+            "id": 1,
+            "name": "AWS to Google Cloud",
+            "source": "AWS",
+            "destination": "Google Cloud",
+            "cost_per_gb": 0.09,
+            "latency": 42,
+            "bandwidth": 100,
+            "availability": 99.9,
+            "packet_loss": 0.5,
+            "enabled": true
+        },
+        {
+            "id": 2,
+            "name": "AWS to Microsoft Azure",
+            "source": "AWS",
+            "destination": "Microsoft Azure",
+            "cost_per_gb": 0.085,
+            "latency": 55,
+            "bandwidth": 80,
+            "availability": 99.8,
+            "packet_loss": 0.8,
+            "enabled": true
+        },
+        {
+            "id": 3,
+            "name": "Google Cloud to Azure",
+            "source": "Google Cloud",
+            "destination": "Microsoft Azure",
+            "cost_per_gb": 0.08,
+            "latency": 48,
+            "bandwidth": 120,
+            "availability": 99.95,
+            "packet_loss": 0.3,
+            "enabled": true
+        },
+        {
+            "id": 4,
+            "name": "Within Same Cloud",
+            "source": "AWS",
+            "destination": "AWS",
+            "cost_per_gb": 0.02,
+            "latency": 12,
+            "bandwidth": 200,
+            "availability": 99.99,
+            "packet_loss": 0.1,
+            "enabled": true
+        }
+    ]
+}
