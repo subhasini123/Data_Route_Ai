@@ -10,6 +10,9 @@
             "bandwidth": 100,
             "availability": 99.9,
             "packet_loss": 0.5,
+            "distance_km": 2500,
+            "congestion": 35,
+            "jitter": 6,
             "enabled": true
         },
         {
@@ -22,6 +25,9 @@
             "bandwidth": 80,
             "availability": 99.8,
             "packet_loss": 0.8,
+            "distance_km": 3200,
+            "congestion": 48,
+            "jitter": 9,
             "enabled": true
         },
         {
@@ -34,6 +40,9 @@
             "bandwidth": 120,
             "availability": 99.95,
             "packet_loss": 0.3,
+            "distance_km": 1800,
+            "congestion": 25,
+            "jitter": 4,
             "enabled": true
         },
         {
@@ -46,6 +55,9 @@
             "bandwidth": 200,
             "availability": 99.99,
             "packet_loss": 0.1,
+            "distance_km": 500,
+            "congestion": 10,
+            "jitter": 2,
             "enabled": true
         }
     ]
