@@ -1,16 +1,17 @@
 from modules.route_manager import load_routes
 from modules.cost_calculator import calculate_transfer_cost
+from modules.route_scorer import calculate_route_scores
 from ml_model.predict import predict_latency
 
 
 def optimize_routes(volume_gb, max_latency):
 
-    # Load all available cloud routes
+    # Load available cloud routes
     routes = load_routes()
 
     eligible_routes = []
 
-    # Check every route
+    # Check each route
     for route in routes:
 
         if not route["enabled"]:
@@ -29,7 +30,6 @@ def optimize_routes(volume_gb, max_latency):
         # Apply latency constraint
         if predicted_latency <= max_latency:
 
-            # Calculate transfer cost
             cost = calculate_transfer_cost(
                 volume_gb,
                 route["cost_per_gb"]
@@ -43,22 +43,28 @@ def optimize_routes(volume_gb, max_latency):
                 "predicted_latency": predicted_latency,
                 "original_latency": route["latency"],
                 "bandwidth": route["bandwidth"],
-                "availability": route["availability"]
+                "availability": route["availability"],
+                "packet_loss": route["packet_loss"],
+                "jitter": route["jitter"],
+                "congestion": route["congestion"]
             }
 
             eligible_routes.append(route_result)
 
-    # No suitable route found
+    # Check if any eligible route exists
     if not eligible_routes:
         return None
 
-    # Sort routes by cost
-    eligible_routes.sort(key=lambda route: route["cost"])
+    # Calculate multi-criteria scores
+    scored_routes = calculate_route_scores(eligible_routes)
 
-    # Select cheapest eligible route
-    best_route = eligible_routes[0]
+    # Highest score means best-ranked route
+    scored_routes.sort(
+        key=lambda route: route["route_score"],
+        reverse=True
+    )
 
-    return best_route
+    return scored_routes[0]
 
 
 if __name__ == "__main__":
@@ -74,8 +80,8 @@ if __name__ == "__main__":
         print("Destination:", result["destination"])
         print("Estimated Cost: $", result["cost"])
         print("Predicted Latency:", result["predicted_latency"], "ms")
-        print("Original Latency:", result["original_latency"], "ms")
         print("Bandwidth:", result["bandwidth"], "Mbps")
+        print("Final Route Score:", result["route_score"], "/ 100")
 
     else:
         print("No suitable route found!")
