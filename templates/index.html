@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DataRoute AI | Cloud Intelligence Platform</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-icon">DR</div>
+
+            <div>
+                <h2>DataRoute AI</h2>
+                <span>CLOUD INTELLIGENCE</span>
+            </div>
+
+        </div>
+
+
+        <p class="nav-label">WORKSPACE</p>
+
+        <nav class="navigation">
+
+            <button class="nav-item active" data-view="overview">
+                <span>▦</span>
+                Overview
+            </button>
+
+            <button class="nav-item" data-view="optimizer">
+                <span>⇄</span>
+                Route Optimizer
+            </button>
+
+            <button class="nav-item" data-view="comparison">
+                <span>◈</span>
+                Route Comparison
+            </button>
+
+            <button class="nav-item" data-view="analytics">
+                <span>▥</span>
+                Performance Analytics
+            </button>
+
+        </nav>
+
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-footer">
+
+                <span class="status-dot"></span>
+                System Operational
+
+                <small>Simulation Environment</small>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div>
+
+                <p class="breadcrumb" id="breadcrumb">
+                    WORKSPACE / OVERVIEW
+                </p>
+
+                <h1 id="pageTitle">
+                    Cloud Intelligence Overview
+                </h1>
+
+                <p class="subtitle" id="pageSubtitle">
+                    Monitor cloud routes and optimize your data transfers.
+                </p>
+
+            </div>
+
+
+            <div class="environment">
+                <span class="status-dot"></span>
+                DEMO MODE
+            </div>
+
+        </header>
+
+
+
+        <!-- OVERVIEW PAGE -->
+
+        <section class="page-section active" id="overviewView">
+
+
+            <!-- KPI CARDS -->
+
+            <div class="summary-grid">
+
+                <div class="summary-card">
+
+                    <div class="card-top">
+                        <span>Cloud Providers</span>
+                        <div class="card-icon blue">☁</div>
+                    </div>
+
+                    <h2>03</h2>
+
+                    <span>AWS · Azure · Google Cloud</span>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="card-top">
+                        <span>Optimization Engine</span>
+                        <div class="card-icon green">↗</div>
+                    </div>
+
+                    <h2>Active</h2>
+
+                    <span>ML + Weighted Scoring</span>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="card-top">
+                        <span>Prediction Model</span>
+                        <div class="card-icon purple">AI</div>
+                    </div>
+
+                    <h2>Random Forest</h2>
+
+                    <span>Latency Regression</span>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="card-top">
+                        <span>Eligible Routes</span>
+                        <div class="card-icon orange">⇄</div>
+                    </div>
+
+                    <h2 id="overviewRouteCount">--</h2>
+
+                    <span>Latest optimization</span>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- OVERVIEW CONTENT -->
+
+            <div class="overview-grid">
+
+
+                <div class="panel overview-recommendation">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <p class="section-label">LATEST RECOMMENDATION</p>
+                            <h2>Best Matching Route</h2>
+                        </div>
+
+                        <span class="result-status">ML POWERED</span>
+
+                    </div>
+
+
+                    <div id="overviewRecommendation" class="overview-empty">
+
+                        <div class="empty-icon">⇄</div>
+
+                        <h3>No optimization yet</h3>
+
+                        <p>
+                            Run an optimization request to see
+                            your recommended cloud route here.
+                        </p>
+
+                        <button class="secondary-button" data-go="optimizer">
+                            Start Optimization →
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="panel quick-actions">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <p class="section-label">QUICK ACCESS</p>
+                            <h2>Workspace Actions</h2>
+                        </div>
+
+                    </div>
+
+
+                    <button class="action-card" data-go="optimizer">
+
+                        <span class="action-icon">⇄</span>
+
+                        <div>
+                            <strong>Optimize a Route</strong>
+                            <small>Find the best eligible cloud route</small>
+                        </div>
+
+                        <span class="action-arrow">→</span>
+
+                    </button>
+
+
+                    <button class="action-card" data-go="comparison">
+
+                        <span class="action-icon">◈</span>
+
+                        <div>
+                            <strong>Compare Routes</strong>
+                            <small>Review cost, latency and route scores</small>
+                        </div>
+
+                        <span class="action-arrow">→</span>
+
+                    </button>
+
+
+                    <button class="action-card" data-go="analytics">
+
+                        <span class="action-icon">▥</span>
+
+                        <div>
+                            <strong>View Analytics</strong>
+                            <small>Explore network performance charts</small>
+                        </div>
+
+                        <span class="action-arrow">→</span>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- RECENT ACTIVITY -->
+
+            <div class="panel activity-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <p class="section-label">SYSTEM ACTIVITY</p>
+                        <h2>Recent Optimization Activity</h2>
+                    </div>
+
+                    <span class="result-status">LOCAL SESSION</span>
+
+                </div>
+
+
+                <div id="activityList" class="activity-list">
+
+                    <div class="activity-empty">
+                        No optimization activity yet.
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- OPTIMIZER PAGE -->
+
+        <section class="page-section" id="optimizerView">
+
+
+            <div class="content-grid">
+
+
+                <div class="panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <p class="section-label">CONFIGURATION</p>
+                            <h2>New Optimization Request</h2>
+                        </div>
+
+                    </div>
+
+
+                    <form id="optimizationForm">
+
+                        <div class="form-group">
+
+                            <label for="volume">
+                                Data Transfer Size
+                            </label>
+
+                            <div class="input-wrapper">
+
+                                <input
+                                    type="number"
+                                    id="volume"
+                                    min="0.01"
+                                    step="any"
+                                    value="100"
+                                    required
+                                >
+
+                                <span>GB</span>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="latency">
+                                Maximum Acceptable Latency
+                            </label>
+
+                            <div class="input-wrapper">
+
+                                <input
+                                    type="number"
+                                    id="latency"
+                                    min="0.01"
+                                    step="any"
+                                    value="50"
+                                    required
+                                >
+
+                                <span>ms</span>
+
+                            </div>
+
+                        </div>
+
+
+                        <button type="submit" id="optimizeButton">
+                            Run Optimization <span>→</span>
+                        </button>
+
+                    </form>
+
+
+                    <div id="message" class="message"></div>
+
+                </div>
+
+
+
+                <!-- RESULT -->
+
+                <div class="panel result-panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <p class="section-label">RECOMMENDATION</p>
+                            <h2>Optimization Result</h2>
+                        </div>
+
+                        <span class="result-status">READY</span>
+
+                    </div>
+
+
+                    <div id="resultContent" class="empty-state">
+
+                        <div class="empty-icon">⇄</div>
+
+                        <h3>Awaiting Optimization</h3>
+
+                        <p>
+                            Enter your transfer requirements to
+                            generate a suitable cloud route.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- COMPARISON PAGE -->
+
+        <section class="page-section" id="comparisonView">
+
+            <div class="panel comparison-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <p class="section-label">ROUTE ANALYSIS</p>
+                        <h2>Eligible Route Comparison</h2>
+
+                        <p class="panel-description">
+                            Compare all routes that satisfy your latency constraint.
+                        </p>
+                    </div>
+
+                    <span class="route-count" id="comparisonCount">
+                        Awaiting Data
+                    </span>
+
+                </div>
+
+
+                <div id="comparisonSection">
+
+                    <div class="empty-state">
+
+                        <div class="empty-icon">◈</div>
+
+                        <h3>No comparison data</h3>
+
+                        <p>
+                            Run an optimization request to compare
+                            eligible cloud routes.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ANALYTICS PAGE -->
+
+        <section class="page-section" id="analyticsView">
+
+
+            <div class="analytics-heading">
+
+                <div>
+                    <p class="section-label">PERFORMANCE INSIGHTS</p>
+
+                    <h2>Route Performance Analytics</h2>
+
+                    <p class="analytics-description">
+                        Visual analysis of cloud route performance
+                        across multiple parameters.
+                    </p>
+                </div>
+
+                <span class="analytics-badge">
+                    MODEL-BASED ANALYSIS
+                </span>
+
+            </div>
+
+
+
+            <div id="analyticsEmpty" class="analytics-empty">
+
+                <div class="empty-icon">▥</div>
+
+                <h3>Analytics Awaiting Data</h3>
+
+                <p>
+                    Run an optimization request to generate
+                    performance charts.
+                </p>
+
+                <button class="secondary-button" data-go="optimizer">
+                    Run Optimization →
+                </button>
+
+            </div>
+
+
+
+            <div id="analyticsContent" class="analytics-grid" hidden>
+
+
+                <article class="panel chart-panel">
+
+                    <div class="chart-heading">
+                        <h3>Estimated Transfer Cost</h3>
+                        <p>Cost comparison in USD</p>
+                    </div>
+
+                    <div class="chart-wrap">
+                        <canvas id="costChart"></canvas>
+                    </div>
+
+                </article>
+
+
+
+                <article class="panel chart-panel">
+
+                    <div class="chart-heading">
+                        <h3>Predicted Network Latency</h3>
+                        <p>Model-predicted latency in milliseconds</p>
+                    </div>
+
+                    <div class="chart-wrap">
+                        <canvas id="latencyChart"></canvas>
+                    </div>
+
+                </article>
+
+
+
+                <article class="panel chart-panel">
+
+                    <div class="chart-heading">
+                        <h3>Route Performance Score</h3>
+                        <p>Weighted score out of 100</p>
+                    </div>
+
+                    <div class="chart-wrap">
+                        <canvas id="scoreChart"></canvas>
+                    </div>
+
+                </article>
+
+
+
+                <article class="panel chart-panel">
+
+                    <div class="chart-heading">
+                        <h3>Available Bandwidth</h3>
+                        <p>Bandwidth comparison in Mbps</p>
+                    </div>
+
+                    <div class="chart-wrap">
+                        <canvas id="bandwidthChart"></canvas>
+                    </div>
+
+                </article>
+
+
+            </div>
+
+
+            <p class="data-disclaimer">
+                Note: Route metrics and prices are illustrative simulation
+                values and do not represent live cloud-provider telemetry.
+            </p>
+
+
+        </section>
+
+
+
+        <!-- FOOTER -->
+
+        <footer class="footer">
+
+            <span>DataRoute AI · Cloud Traffic Optimization</span>
+
+            <span>Machine Learning Powered Routing · Demo Environment</span>
+
+        </footer>
+
+
+    </main>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='script.js') }}" defer></script>
+
+</body>
+</html>
