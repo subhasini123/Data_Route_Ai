@@ -1,13 +1,20 @@
 import pandas as pd
+import numpy as np
 import joblib
+import json
 
 from pathlib import Path
 
 from sklearn.model_selection import GroupShuffleSplit
-from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder
+from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
-from sklearn.ensemble import RandomForestRegressor
+
+from sklearn.ensemble import (
+    RandomForestRegressor,
+    ExtraTreesRegressor
+)
+
 from sklearn.dummy import DummyRegressor
 
 from sklearn.metrics import (
@@ -17,70 +24,158 @@ from sklearn.metrics import (
 )
 
 
-# ---------------------------------
-# 1. PATH CONFIGURATION
-# ---------------------------------
+# =========================================
+# 1. PROJECT PATHS
+# =========================================
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent.parent
 
-DATA_FILE = BASE_DIR / "processed" / "min_ping_clean.csv"
+DATA_PATH = (
+    BASE_DIR
+    / "data"
+    / "network_dataset"
+    / "processed"
+    / "multi_destination_data.csv"
+)
 
-MODEL_DIR = BASE_DIR / "models"
-MODEL_DIR.mkdir(parents=True, exist_ok=True)
+MODEL_PATH = (
+    BASE_DIR
+    / "ml_model"
+    / "dns_latency_model.pkl"
+)
 
-MODEL_FILE = MODEL_DIR / "latency_model.pkl"
+EVALUATION_PATH = (
+    BASE_DIR
+    / "ml_model"
+    / "model_evaluation.json"
+)
 
 
-# ---------------------------------
+# =========================================
 # 2. LOAD DATASET
-# ---------------------------------
+# =========================================
 
-print("\nDATA ROUTE AI - ML MODEL TRAINING")
-print("=" * 55)
+print("\n======================================")
+print("DATAROUTE AI - ML MODEL TRAINING")
+print("======================================")
 
-df = pd.read_csv(DATA_FILE)
+print("\nLoading actual network dataset...")
+
+if not DATA_PATH.exists():
+    raise FileNotFoundError(
+        f"Dataset not found: {DATA_PATH}"
+    )
+
+data = pd.read_csv(DATA_PATH)
 
 print("\nDataset loaded successfully!")
-print("Dataset shape:", df.shape)
+
+print("Dataset path:", DATA_PATH)
+print("Total records:", len(data))
+print("Total columns:", len(data.columns))
 
 
-# ---------------------------------
-# 3. SELECT FEATURES AND TARGET
-# ---------------------------------
+# =========================================
+# 3. VALIDATE DATASET
+# =========================================
 
-features = [
-    "provider",
-    "country",
-    "continent",
-    "home",
-    "datacenter"
+required_columns = [
+    "destination",
+    "probe_id",
+    "average_latency_ms",
+    "measurement_time_utc"
 ]
 
-target = "latency_ms"
+for column in required_columns:
 
-X = df[features].copy()
-y = df[target].copy()
+    if column not in data.columns:
+        raise ValueError(
+            f"Missing required column: {column}"
+        )
 
-groups = df["hostname"]
+print("\nDataset validation successful!")
 
-categorical_features = [
-    "provider",
-    "country",
-    "continent"
+
+# =========================================
+# 4. DATA PREPROCESSING
+# =========================================
+
+print("\nPreprocessing dataset...")
+
+data["measurement_time_utc"] = pd.to_datetime(
+    data["measurement_time_utc"],
+    utc=True,
+    errors="coerce"
+)
+
+data["average_latency_ms"] = pd.to_numeric(
+    data["average_latency_ms"],
+    errors="coerce"
+)
+
+# Extract time-based features
+data["hour"] = (
+    data["measurement_time_utc"].dt.hour
+)
+
+data["day_of_week"] = (
+    data["measurement_time_utc"].dt.dayofweek
+)
+
+# Remove rows with missing required values
+data = data.dropna(
+    subset=[
+        "destination",
+        "probe_id",
+        "average_latency_ms",
+        "hour",
+        "day_of_week"
+    ]
+)
+
+# Remove invalid negative latency
+data = data[
+    data["average_latency_ms"] >= 0
 ]
 
-numerical_features = [
-    "home",
-    "datacenter"
+print("Records after preprocessing:", len(data))
+
+print(
+    "Unique destinations:",
+    data["destination"].nunique()
+)
+
+print(
+    "Unique probes:",
+    data["probe_id"].nunique()
+)
+
+
+# =========================================
+# 5. SELECT FEATURES AND TARGET
+# =========================================
+
+# Input features
+X = data[
+    [
+        "destination",
+        "hour",
+        "day_of_week"
+    ]
 ]
 
+# Target variable
+y = data["average_latency_ms"]
 
-# ---------------------------------
-# 4. TRAIN-TEST SPLIT
-# ---------------------------------
+# Probe ID is used for splitting only
+groups = data["probe_id"]
 
-# Keep the same hostname records in one group.
-# This reduces hostname-related data leakage.
+
+# =========================================
+# 6. TRAIN TEST SPLIT
+# =========================================
+
+print("\nSplitting dataset into training and testing...")
 
 splitter = GroupShuffleSplit(
     n_splits=1,
@@ -88,156 +183,282 @@ splitter = GroupShuffleSplit(
     random_state=42
 )
 
-train_indices, test_indices = next(
+train_index, test_index = next(
     splitter.split(X, y, groups=groups)
 )
 
-X_train = X.iloc[train_indices]
-X_test = X.iloc[test_indices]
+X_train = X.iloc[train_index]
+X_test = X.iloc[test_index]
 
-y_train = y.iloc[train_indices]
-y_test = y.iloc[test_indices]
+y_train = y.iloc[train_index]
+y_test = y.iloc[test_index]
 
-print("\nTraining records:", len(X_train))
+train_probes = set(
+    groups.iloc[train_index]
+)
+
+test_probes = set(
+    groups.iloc[test_index]
+)
+
+overlapping_probes = train_probes.intersection(
+    test_probes
+)
+
+print("\nData splitting completed!")
+
+print("Training records:", len(X_train))
 print("Testing records:", len(X_test))
 
-print(
-    "Train/test hostname overlap:",
-    len(
-        set(groups.iloc[train_indices])
-        & set(groups.iloc[test_indices])
+print("Training probes:", len(train_probes))
+print("Testing probes:", len(test_probes))
+
+print("Overlapping probes:", len(overlapping_probes))
+
+if len(overlapping_probes) > 0:
+    raise ValueError(
+        "Probe overlap detected. Check data splitting."
     )
-)
 
 
-# ---------------------------------
-# 5. PREPROCESSING
-# ---------------------------------
+# =========================================
+# 7. DEFINE PREPROCESSING
+# =========================================
 
-preprocessor = ColumnTransformer(
+def create_pipeline(model):
 
-    transformers=[
+    preprocessor = ColumnTransformer(
+        transformers=[
 
-        (
-            "categorical",
-            OneHotEncoder(handle_unknown="ignore"),
-            categorical_features
-        ),
+            (
+                "destination",
+                OneHotEncoder(
+                    handle_unknown="ignore"
+                ),
+                ["destination"]
+            ),
 
-        (
-            "numerical",
-            "passthrough",
-            numerical_features
-        )
-
-    ]
-)
-
-
-# ---------------------------------
-# 6. BASELINE MODEL
-# ---------------------------------
-
-baseline = Pipeline(
-    steps=[
-        ("preprocessor", preprocessor),
-        ("model", DummyRegressor(strategy="median"))
-    ]
-)
-
-baseline.fit(X_train, y_train)
-
-baseline_predictions = baseline.predict(X_test)
-
-
-# ---------------------------------
-# 7. RANDOM FOREST MODEL
-# ---------------------------------
-
-model = Pipeline(
-
-    steps=[
-
-        ("preprocessor", preprocessor),
-
-        (
-            "model",
-            RandomForestRegressor(
-                n_estimators=150,
-                max_depth=15,
-                min_samples_leaf=2,
-                random_state=42,
-                n_jobs=-1
+            (
+                "numeric",
+                "passthrough",
+                [
+                    "hour",
+                    "day_of_week"
+                ]
             )
+        ]
+    )
+
+    pipeline = Pipeline(
+        steps=[
+            ("preprocessor", preprocessor),
+            ("model", model)
+        ]
+    )
+
+    return pipeline
+
+
+# =========================================
+# 8. DEFINE ML MODELS
+# =========================================
+
+models = {
+
+    "Dummy Baseline": DummyRegressor(
+        strategy="mean"
+    ),
+
+    "Random Forest": RandomForestRegressor(
+        n_estimators=150,
+        max_depth=20,
+        min_samples_leaf=2,
+        random_state=42,
+        n_jobs=-1
+    ),
+
+    "Extra Trees": ExtraTreesRegressor(
+        n_estimators=150,
+        max_depth=20,
+        min_samples_leaf=2,
+        random_state=42,
+        n_jobs=-1
+    )
+
+}
+
+
+# =========================================
+# 9. TRAIN AND EVALUATE
+# =========================================
+
+print("\n======================================")
+print("STARTING MODEL TRAINING")
+print("======================================")
+
+results = {}
+
+best_model = None
+best_model_name = None
+best_mae = float("inf")
+
+for name, algorithm in models.items():
+
+    print(f"\nTraining {name}...")
+
+    pipeline = create_pipeline(algorithm)
+
+    pipeline.fit(
+        X_train,
+        y_train
+    )
+
+    predictions = pipeline.predict(X_test)
+
+    mae = mean_absolute_error(
+        y_test,
+        predictions
+    )
+
+    rmse = np.sqrt(
+        mean_squared_error(
+            y_test,
+            predictions
         )
+    )
 
-    ]
+    r2 = r2_score(
+        y_test,
+        predictions
+    )
+
+    results[name] = {
+
+        "MAE": round(float(mae), 4),
+
+        "RMSE": round(float(rmse), 4),
+
+        "R2_Score": round(float(r2), 4)
+
+    }
+
+    print("\nModel:", name)
+    print("MAE:", round(mae, 4), "ms")
+    print("RMSE:", round(rmse, 4), "ms")
+    print("R2 Score:", round(r2, 4))
+
+    print("--------------------------------------")
+
+    # Do not save the baseline as the final ML model
+    if name != "Dummy Baseline" and mae < best_mae:
+
+        best_mae = mae
+        best_model = pipeline
+        best_model_name = name
+
+
+# =========================================
+# 10. SAVE BEST MODEL
+# =========================================
+
+print("\nSaving trained model...")
+
+joblib.dump(
+    best_model,
+    MODEL_PATH
 )
 
-
-print("\nTraining Random Forest Model...")
-
-model.fit(X_train, y_train)
-
-print("Training completed!")
+print("Best model:", best_model_name)
+print("Saved model:", MODEL_PATH)
 
 
-# ---------------------------------
-# 8. PREDICTIONS
-# ---------------------------------
+# =========================================
+# 11. SAVE EVALUATION REPORT
+# =========================================
 
-predictions = model.predict(X_test)
+evaluation = {
+
+    "project": "DataRoute AI",
+
+    "dataset": "multi_destination_data.csv",
+
+    "total_records": int(len(data)),
+
+    "training_records": int(len(X_train)),
+
+    "testing_records": int(len(X_test)),
+
+    "unique_probes": int(groups.nunique()),
+
+    "unique_destinations": int(
+        data["destination"].nunique()
+    ),
+
+    "overlapping_probes": int(
+        len(overlapping_probes)
+    ),
+
+    "best_model": best_model_name,
+
+    "model_results": results,
+
+    "input_features": [
+        "destination",
+        "hour",
+        "day_of_week"
+    ],
+
+    "target": "average_latency_ms"
+
+}
+
+with open(
+    EVALUATION_PATH,
+    "w"
+) as file:
+
+    json.dump(
+        evaluation,
+        file,
+        indent=4
+    )
 
 
-# ---------------------------------
-# 9. MODEL EVALUATION
-# ---------------------------------
+# =========================================
+# 12. FINAL RESULTS
+# =========================================
 
-def evaluate_model(actual, predicted):
+print("\n======================================")
+print("MODEL TRAINING COMPLETED!")
+print("======================================")
 
-    mae = mean_absolute_error(actual, predicted)
+print("Dataset records:", len(data))
 
-    rmse = mean_squared_error(
-        actual,
-        predicted
-    ) ** 0.5
+print("Training records:", len(X_train))
 
-    r2 = r2_score(actual, predicted)
+print("Testing records:", len(X_test))
 
-    print(f"MAE:  {mae:.4f} ms")
-    print(f"RMSE: {rmse:.4f} ms")
-    print(f"R2 Score: {r2:.4f}")
+print("Best model:", best_model_name)
 
-    return mae, rmse, r2
+print("Best MAE:", round(best_mae, 4), "ms")
 
+print("\nModel Evaluation:")
 
-print("\nBASELINE MODEL RESULTS")
-print("-" * 40)
+for name, metrics in results.items():
 
-baseline_metrics = evaluate_model(
-    y_test,
-    baseline_predictions
-)
+    print("\n", name)
 
+    print("MAE:", metrics["MAE"])
 
-print("\nRANDOM FOREST RESULTS")
-print("-" * 40)
+    print("RMSE:", metrics["RMSE"])
 
-model_metrics = evaluate_model(
-    y_test,
-    predictions
-)
+    print("R2 Score:", metrics["R2_Score"])
 
 
-# ---------------------------------
-# 10. SAVE MODEL
-# ---------------------------------
+print("\nTrained model saved successfully!")
 
-joblib.dump(model, MODEL_FILE)
+print("Model file:", MODEL_PATH)
 
-print("\nModel saved successfully!")
+print("Evaluation report:", EVALUATION_PATH)
 
-print("Model location:", MODEL_FILE)
-
-print("\nMODEL TRAINING COMPLETED!")
-print("=" * 55)
+print("\n======================================")
