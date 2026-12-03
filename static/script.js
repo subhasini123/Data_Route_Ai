@@ -1,7 +1,8 @@
 document.addEventListener("DOMContentLoaded", function () {
 
-    const navigationButtons = document.querySelectorAll(".nav-item");
+    // ELEMENTS
 
+    const navigationButtons = document.querySelectorAll(".nav-item");
     const pages = document.querySelectorAll(".page-section");
 
     const pageTitle = document.getElementById("pageTitle");
@@ -19,15 +20,23 @@ document.addEventListener("DOMContentLoaded", function () {
     const analyticsEmpty = document.getElementById("analyticsEmpty");
     const analyticsContent = document.getElementById("analyticsContent");
 
-    const overviewRecommendation = document.getElementById("overviewRecommendation");
+    const overviewRecommendation =
+        document.getElementById("overviewRecommendation");
 
     const activityList = document.getElementById("activityList");
 
-    const comparisonCount = document.getElementById("comparisonCount");
+    const comparisonCount =
+        document.getElementById("comparisonCount");
+
+
+    // VARIABLES
 
     let latestRoutes = [];
     let latestData = null;
     let optimizationHistory = [];
+
+    let destinationData = [];
+    let destinationChartResizeTimer;
 
 
     // PAGE CONFIGURATION
@@ -51,7 +60,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         analytics: {
             title: "Performance Analytics",
-            subtitle: "Explore visual insights from route optimization results."
+            subtitle: "Explore route analytics and collected network measurements."
         }
 
     };
@@ -87,18 +96,28 @@ document.addEventListener("DOMContentLoaded", function () {
 
         pageSubtitle.textContent = pageInformation[pageName].subtitle;
 
-        breadcrumb.textContent = "WORKSPACE / " + pageName.toUpperCase();
+        breadcrumb.textContent =
+            "WORKSPACE / " + pageName.toUpperCase();
 
         window.scrollTo({
             top: 0,
             behavior: "smooth"
         });
 
-        if (pageName === "analytics" && latestRoutes.length > 0) {
 
-            setTimeout(() => {
-                renderAnalytics(latestRoutes);
-            }, 100);
+        // LOAD ANALYTICS DATA
+
+        if (pageName === "analytics") {
+
+            loadDestinationPerformance();
+
+            if (latestRoutes.length > 0) {
+
+                setTimeout(() => {
+                    renderAnalytics(latestRoutes);
+                }, 100);
+
+            }
 
         }
 
@@ -136,15 +155,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
         event.preventDefault();
 
-        const volume = Number(document.getElementById("volume").value);
+        const volume =
+            Number(document.getElementById("volume").value);
 
-        const latency = Number(document.getElementById("latency").value);
+        const latency =
+            Number(document.getElementById("latency").value);
 
 
         if (!Number.isFinite(volume) || volume <= 0 ||
             !Number.isFinite(latency) || latency <= 0) {
 
-            showMessage("Please enter valid positive values.", "error");
+            showMessage(
+                "Please enter valid positive values.",
+                "error"
+            );
 
             return;
 
@@ -155,7 +179,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         button.textContent = "Analyzing Routes...";
 
-        showMessage("Analyzing cloud routes using ML predictions...", "info");
+        showMessage(
+            "Analyzing cloud routes using ML predictions...",
+            "info"
+        );
 
 
         try {
@@ -184,7 +211,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (!response.ok) {
 
-                throw new Error(data.error || "Optimization failed");
+                throw new Error(
+                    data.error || "Optimization failed"
+                );
 
             }
 
@@ -217,6 +246,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 analyticsEmpty.hidden = false;
 
+
                 overviewRecommendation.innerHTML = `
 
                     <div class="overview-empty">
@@ -237,9 +267,12 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
 
-            if (!Array.isArray(data.all_routes) || data.all_routes.length === 0) {
+            if (!Array.isArray(data.all_routes) ||
+                data.all_routes.length === 0) {
 
-                throw new Error("No route comparison data received.");
+                throw new Error(
+                    "No route comparison data received."
+                );
 
             }
 
@@ -260,7 +293,10 @@ document.addEventListener("DOMContentLoaded", function () {
             addActivity(data, volume, latency);
 
 
-            showMessage("Optimization completed successfully!", "success");
+            showMessage(
+                "Optimization completed successfully!",
+                "success"
+            );
 
 
         }
@@ -269,7 +305,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
             console.error(error);
 
-            showMessage("Error: " + error.message, "error");
+            showMessage(
+                "Error: " + error.message,
+                "error"
+            );
 
         }
 
@@ -277,7 +316,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
             button.disabled = false;
 
-            button.innerHTML = 'Run Optimization <span>→</span>';
+            button.innerHTML =
+                'Run Optimization <span>→</span>';
 
         }
 
@@ -312,22 +352,30 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     <div class="metric">
                         <span>Estimated Cost</span>
-                        <strong>$${Number(data.estimated_cost).toFixed(2)}</strong>
+                        <strong>
+                            $${Number(data.estimated_cost).toFixed(2)}
+                        </strong>
                     </div>
 
                     <div class="metric">
                         <span>Predicted Latency</span>
-                        <strong>${Number(data.predicted_latency).toFixed(2)} ms</strong>
+                        <strong>
+                            ${Number(data.predicted_latency).toFixed(2)} ms
+                        </strong>
                     </div>
 
                     <div class="metric">
                         <span>Bandwidth</span>
-                        <strong>${Number(data.bandwidth)} Mbps</strong>
+                        <strong>
+                            ${Number(data.bandwidth)} Mbps
+                        </strong>
                     </div>
 
                     <div class="metric">
                         <span>Route Score</span>
-                        <strong>${Number(data.route_score).toFixed(2)} / 100</strong>
+                        <strong>
+                            ${Number(data.route_score).toFixed(2)} / 100
+                        </strong>
                     </div>
 
                 </div>
@@ -361,7 +409,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function renderComparison(routes) {
 
-        comparisonCount.textContent = routes.length + " Routes Found";
+        comparisonCount.textContent =
+            routes.length + " Routes Found";
 
         comparisonSection.innerHTML = `
 
@@ -390,18 +439,28 @@ document.addEventListener("DOMContentLoaded", function () {
                             <tr>
 
                                 <td>
-                                    <span class="rank-badge">${index + 1}</span>
+                                    <span class="rank-badge">
+                                        ${index + 1}
+                                    </span>
                                 </td>
 
                                 <td>
-                                    <strong>${escapeHTML(route.name)}</strong>
+                                    <strong>
+                                        ${escapeHTML(route.name)}
+                                    </strong>
                                 </td>
 
-                                <td>$${Number(route.cost).toFixed(2)}</td>
+                                <td>
+                                    $${Number(route.cost).toFixed(2)}
+                                </td>
 
-                                <td>${Number(route.predicted_latency).toFixed(2)} ms</td>
+                                <td>
+                                    ${Number(route.predicted_latency).toFixed(2)} ms
+                                </td>
 
-                                <td>${Number(route.bandwidth)} Mbps</td>
+                                <td>
+                                    ${Number(route.bandwidth)} Mbps
+                                </td>
 
                                 <td class="score-cell">
                                     ${Number(route.route_score).toFixed(2)}
@@ -436,7 +495,9 @@ document.addEventListener("DOMContentLoaded", function () {
                     RECOMMENDED ROUTE
                 </div>
 
-                <h2>${escapeHTML(data.recommended_route)}</h2>
+                <h2>
+                    ${escapeHTML(data.recommended_route)}
+                </h2>
 
                 <p>
                     ${escapeHTML(data.source)}
@@ -448,17 +509,23 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     <div>
                         <small>Estimated Cost</small>
-                        <strong>$${Number(data.estimated_cost).toFixed(2)}</strong>
+                        <strong>
+                            $${Number(data.estimated_cost).toFixed(2)}
+                        </strong>
                     </div>
 
                     <div>
                         <small>Predicted Latency</small>
-                        <strong>${Number(data.predicted_latency).toFixed(2)} ms</strong>
+                        <strong>
+                            ${Number(data.predicted_latency).toFixed(2)} ms
+                        </strong>
                     </div>
 
                     <div>
                         <small>Route Score</small>
-                        <strong>${Number(data.route_score).toFixed(2)}</strong>
+                        <strong>
+                            ${Number(data.route_score).toFixed(2)}
+                        </strong>
                     </div>
 
                 </div>
@@ -473,11 +540,12 @@ document.addEventListener("DOMContentLoaded", function () {
         `;
 
 
-        document.getElementById("viewResultButton").addEventListener("click", function () {
+        document.getElementById("viewResultButton")
+            .addEventListener("click", function () {
 
-            showPage("optimizer");
+                showPage("optimizer");
 
-        });
+            });
 
 
         document.getElementById("overviewRouteCount").textContent =
@@ -508,6 +576,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         optimizationHistory.unshift(activity);
 
+
         if (optimizationHistory.length > 5) {
 
             optimizationHistory.pop();
@@ -523,7 +592,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 <div class="activity-details">
 
-                    <strong>${escapeHTML(item.route)}</strong>
+                    <strong>
+                        ${escapeHTML(item.route)}
+                    </strong>
 
                     <small>
                         ${item.volume} GB · Maximum latency ${item.latency} ms
@@ -533,7 +604,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 <div class="activity-cost">
 
-                    <strong>$${Number(item.cost).toFixed(2)}</strong>
+                    <strong>
+                        $${Number(item.cost).toFixed(2)}
+                    </strong>
 
                     <small>${item.time}</small>
 
@@ -547,7 +620,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 
-    // ANALYTICS
+    // EXISTING ROUTE ANALYTICS
 
     function renderAnalytics(routes) {
 
@@ -558,13 +631,37 @@ document.addEventListener("DOMContentLoaded", function () {
 
         requestAnimationFrame(function () {
 
-            drawBarChart("costChart", routes, "cost", "$", "Cost");
+            drawBarChart(
+                "costChart",
+                routes,
+                "cost",
+                "$",
+                "Cost"
+            );
 
-            drawBarChart("latencyChart", routes, "predicted_latency", "", "Latency");
+            drawBarChart(
+                "latencyChart",
+                routes,
+                "predicted_latency",
+                "",
+                "Latency"
+            );
 
-            drawBarChart("scoreChart", routes, "route_score", "", "Score");
+            drawBarChart(
+                "scoreChart",
+                routes,
+                "route_score",
+                "",
+                "Score"
+            );
 
-            drawBarChart("bandwidthChart", routes, "bandwidth", "", "Bandwidth");
+            drawBarChart(
+                "bandwidthChart",
+                routes,
+                "bandwidth",
+                "",
+                "Bandwidth"
+            );
 
         });
 
@@ -572,9 +669,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 
-    // BAR CHART
+    // EXISTING BAR CHART
 
-    function drawBarChart(canvasId, routes, key, prefix, label) {
+    function drawBarChart(
+        canvasId,
+        routes,
+        key,
+        prefix,
+        label
+    ) {
 
         const canvas = document.getElementById(canvasId);
 
@@ -610,7 +713,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const value = Number(route[key]);
 
-            return Number.isFinite(value) ? Math.max(0, value) : 0;
+            return Number.isFinite(value)
+                ? Math.max(0, value)
+                : 0;
 
         });
 
@@ -618,12 +723,10 @@ document.addEventListener("DOMContentLoaded", function () {
         const maxValue = Math.max(...values, 1);
 
         const left = 48;
-
         const right = 18;
-
         const top = 20;
-
         const bottom = 75;
+
 
         const chartWidth = width - left - right;
 
@@ -656,7 +759,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const value = maxValue * (1 - i / 4);
 
-            ctx.fillText(value.toFixed(0), left - 8, y + 4);
+            ctx.fillText(
+                value.toFixed(0),
+                left - 8,
+                y + 4
+            );
 
         }
 
@@ -670,7 +777,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const value = values[index];
 
-            const barHeight = (value / maxValue) * chartHeight;
+            const barHeight =
+                (value / maxValue) * chartHeight;
 
             const x = left + index * slotWidth +
                 (slotWidth - barWidth) / 2;
@@ -702,7 +810,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
             ctx.fillStyle = gradient;
 
-            roundRect(ctx, x, y, barWidth, Math.max(barHeight, 2), 6);
+            roundRect(
+                ctx,
+                x,
+                y,
+                barWidth,
+                Math.max(barHeight, 2),
+                6
+            );
 
             ctx.fill();
 
@@ -737,7 +852,11 @@ document.addEventListener("DOMContentLoaded", function () {
             ctx.textAlign = "right";
 
 
-            ctx.fillText(shortName(route.name), 0, 0);
+            ctx.fillText(
+                shortName(route.name),
+                0,
+                0
+            );
 
             ctx.restore();
 
@@ -760,7 +879,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function roundRect(ctx, x, y, width, height, radius) {
 
-        radius = Math.min(radius, width / 2, height / 2);
+        radius = Math.min(
+            radius,
+            width / 2,
+            height / 2
+        );
 
         ctx.beginPath();
 
@@ -773,25 +896,34 @@ document.addEventListener("DOMContentLoaded", function () {
             x + width, y + radius
         );
 
-        ctx.lineTo(x + width, y + height - radius);
+        ctx.lineTo(
+            x + width,
+            y + height - radius
+        );
 
         ctx.quadraticCurveTo(
-            x + width, y + height,
-            x + width - radius, y + height
+            x + width,
+            y + height,
+            x + width - radius,
+            y + height
         );
 
         ctx.lineTo(x + radius, y + height);
 
         ctx.quadraticCurveTo(
-            x, y + height,
-            x, y + height - radius
+            x,
+            y + height,
+            x,
+            y + height - radius
         );
 
         ctx.lineTo(x, y + radius);
 
         ctx.quadraticCurveTo(
-            x, y,
-            x + radius, y
+            x,
+            y,
+            x + radius,
+            y
         );
 
         ctx.closePath();
@@ -813,20 +945,474 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 
+    // ==================================================
+    // NEW FEATURE: DESTINATION PERFORMANCE API
+    // ==================================================
+
+
+    // LOAD COLLECTED DESTINATION DATA
+
+    async function loadDestinationPerformance() {
+
+        const loading =
+            document.getElementById("destinationLoading");
+
+        const content =
+            document.getElementById("destinationContent");
+
+        const errorBox =
+            document.getElementById("destinationError");
+
+
+        if (!loading || !content || !errorBox) return;
+
+
+        loading.hidden = false;
+
+        content.hidden = true;
+
+        errorBox.hidden = true;
+
+
+        try {
+
+            const response = await fetch(
+                "/api/destination-performance"
+            );
+
+
+            const data = await response.json();
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.error ||
+                    "Unable to load destination data."
+                );
+
+            }
+
+
+            if (!Array.isArray(data.destinations) ||
+                data.destinations.length === 0) {
+
+                throw new Error(
+                    "No destination records found."
+                );
+
+            }
+
+
+            destinationData = data.destinations;
+
+
+            // UPDATE KPI CARDS
+
+            document.getElementById(
+                "destinationTotalMeasurements"
+            ).textContent =
+                Number(data.total_measurements).toLocaleString();
+
+
+            document.getElementById(
+                "destinationCount"
+            ).textContent =
+                data.total_destinations;
+
+
+            const bestDestination = destinationData[0];
+
+
+            document.getElementById(
+                "bestDestinationLatency"
+            ).textContent =
+                Number(bestDestination.average_latency).toFixed(2)
+                + " ms";
+
+
+            document.getElementById(
+                "bestDestinationName"
+            ).textContent =
+                bestDestination.destination;
+
+
+            // UPDATE DESTINATION TABLE
+
+            renderDestinationTable(destinationData);
+
+
+            // DRAW DESTINATION CHART
+
+            requestAnimationFrame(function () {
+
+                drawDestinationChart(destinationData);
+
+            });
+
+
+            loading.hidden = true;
+
+            content.hidden = false;
+
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Destination API Error:",
+                error
+            );
+
+            loading.hidden = true;
+
+            errorBox.hidden = false;
+
+            errorBox.textContent = error.message;
+
+        }
+
+    }
+
+
+
+    // RENDER DESTINATION TABLE
+
+    function renderDestinationTable(destinations) {
+
+        const tableBody =
+            document.getElementById("destinationTableBody");
+
+        if (!tableBody) return;
+
+
+        tableBody.innerHTML = destinations.map(
+            (item, index) => {
+
+                const isBest = index === 0;
+
+                return `
+
+                    <tr class="${isBest ? "destination-best-row" : ""}">
+
+                        <td>${index + 1}</td>
+
+                        <td>
+                            <strong>
+                                ${escapeHTML(item.destination)}
+                            </strong>
+                        </td>
+
+                        <td>
+                            ${Number(
+                                item.total_measurements
+                            ).toLocaleString()}
+                        </td>
+
+                        <td>
+                            ${Number(
+                                item.average_latency
+                            ).toFixed(2)} ms
+                        </td>
+
+                        <td>
+                            ${Number(
+                                item.minimum_latency
+                            ).toFixed(2)} ms
+                        </td>
+
+                        <td>
+                            ${Number(
+                                item.maximum_latency
+                            ).toFixed(2)} ms
+                        </td>
+
+                        <td>
+
+                            <span class="${
+                                isBest
+                                    ? "destination-best-badge"
+                                    : "destination-normal-badge"
+                            }">
+
+                                ${
+                                    isBest
+                                        ? "Lowest Average"
+                                        : "Measured"
+                                }
+
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                `;
+
+            }
+        ).join("");
+
+    }
+
+
+
+    // DRAW DESTINATION LATENCY CHART
+
+    function drawDestinationChart(destinations) {
+
+        const canvas =
+            document.getElementById("destinationLatencyChart");
+
+        if (!canvas) return;
+
+
+        const container = canvas.parentElement;
+
+        const width = Math.max(
+            container.clientWidth,
+            280
+        );
+
+        const height = 300;
+
+        const ratio = window.devicePixelRatio || 1;
+
+
+        canvas.width = width * ratio;
+
+        canvas.height = height * ratio;
+
+        canvas.style.width = width + "px";
+
+        canvas.style.height = height + "px";
+
+
+        const ctx = canvas.getContext("2d");
+
+        ctx.setTransform(
+            ratio,
+            0,
+            0,
+            ratio,
+            0,
+            0
+        );
+
+        ctx.clearRect(
+            0,
+            0,
+            width,
+            height
+        );
+
+
+        const values = destinations.map(item =>
+            Number(item.average_latency)
+        );
+
+
+        const maxValue = Math.max(...values, 1);
+
+
+        const left = 58;
+        const right = 20;
+        const top = 25;
+        const bottom = 85;
+
+
+        const chartWidth = width - left - right;
+
+        const chartHeight = height - top - bottom;
+
+
+        // GRID LINES
+
+        ctx.font = "11px Arial";
+
+        ctx.fillStyle = "#64748b";
+
+        ctx.strokeStyle = "#e9edf3";
+
+        ctx.lineWidth = 1;
+
+
+        for (let i = 0; i <= 4; i++) {
+
+            const y =
+                top + chartHeight * i / 4;
+
+
+            ctx.beginPath();
+
+            ctx.moveTo(left, y);
+
+            ctx.lineTo(width - right, y);
+
+            ctx.stroke();
+
+
+            const value =
+                maxValue * (1 - i / 4);
+
+
+            ctx.textAlign = "right";
+
+            ctx.fillText(
+                value.toFixed(1),
+                left - 8,
+                y + 4
+            );
+
+        }
+
+
+        // BARS
+
+        const slotWidth =
+            chartWidth / destinations.length;
+
+        const barWidth = Math.min(
+            45,
+            slotWidth * 0.55
+        );
+
+
+        destinations.forEach((item, index) => {
+
+            const value = values[index];
+
+            const barHeight =
+                (value / maxValue) * chartHeight;
+
+
+            const x =
+                left +
+                index * slotWidth +
+                (slotWidth - barWidth) / 2;
+
+
+            const y =
+                top + chartHeight - barHeight;
+
+
+            // BEST DESTINATION GREEN
+
+            ctx.fillStyle =
+                index === 0
+                    ? "#21a179"
+                    : "#477fc0";
+
+
+            ctx.fillRect(
+                x,
+                y,
+                barWidth,
+                Math.max(barHeight, 2)
+            );
+
+
+            // VALUE LABEL
+
+            ctx.fillStyle = "#253449";
+
+            ctx.font = "bold 10px Arial";
+
+            ctx.textAlign = "center";
+
+
+            ctx.fillText(
+                value.toFixed(2),
+                x + barWidth / 2,
+                Math.max(y - 8, 14)
+            );
+
+
+            // DESTINATION NAME
+
+            ctx.save();
+
+            ctx.translate(
+                x + barWidth / 2,
+                top + chartHeight + 18
+            );
+
+            ctx.rotate(-0.35);
+
+            ctx.fillStyle = "#68778c";
+
+            ctx.font = "10px Arial";
+
+            ctx.textAlign = "right";
+
+
+            ctx.fillText(
+                item.destination,
+                0,
+                0
+            );
+
+            ctx.restore();
+
+        });
+
+    }
+
+
+
+    // REFRESH DESTINATION DATA BUTTON
+
+    const refreshDestinationButton =
+        document.getElementById("refreshDestinationData");
+
+
+    if (refreshDestinationButton) {
+
+        refreshDestinationButton.addEventListener(
+            "click",
+            loadDestinationPerformance
+        );
+
+    }
+
+
+
     // RESPONSIVE CHARTS
 
     let resizeTimer;
+
 
     window.addEventListener("resize", function () {
 
         clearTimeout(resizeTimer);
 
+
         resizeTimer = setTimeout(function () {
 
-            if (latestRoutes.length > 0 &&
-                document.getElementById("analyticsView").classList.contains("active")) {
+            const analyticsPage =
+                document.getElementById("analyticsView");
 
-                renderAnalytics(latestRoutes);
+
+            if (analyticsPage &&
+                analyticsPage.classList.contains("active")) {
+
+
+                // EXISTING ROUTE CHARTS
+
+                if (latestRoutes.length > 0) {
+
+                    renderAnalytics(latestRoutes);
+
+                }
+
+
+                // NEW DESTINATION CHART
+
+                if (destinationData.length > 0) {
+
+                    drawDestinationChart(destinationData);
+
+                }
 
             }
 
@@ -842,7 +1428,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         message.textContent = text;
 
-        message.className = "message message-" + type;
+        message.className =
+            "message message-" + type;
 
     }
 
@@ -852,21 +1439,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function escapeHTML(value) {
 
-        return String(value).replace(/[&<>"']/g, function (character) {
+        return String(value).replace(
+            /[&<>"']/g,
+            function (character) {
 
-            const entities = {
+                const entities = {
 
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#39;"
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;"
 
-            };
+                };
 
-            return entities[character];
+                return entities[character];
 
-        });
+            }
+        );
 
     }
 

@@ -7,6 +7,9 @@ from ml_model.predict import predict_latency
 
 def optimize_routes(volume_gb, max_latency):
 
+    if volume_gb <= 0 or max_latency <= 0:
+        raise ValueError("Inputs must be greater than zero")
+
     routes = load_routes()
     eligible_routes = []
 
@@ -15,7 +18,6 @@ def optimize_routes(volume_gb, max_latency):
         if not route["enabled"]:
             continue
 
-        # Predict latency using ML model
         predicted_latency = predict_latency(
             distance=route["distance_km"],
             bandwidth=route["bandwidth"],
@@ -25,7 +27,6 @@ def optimize_routes(volume_gb, max_latency):
             reliability=route["availability"]
         )
 
-        # Apply latency constraint
         if predicted_latency <= max_latency:
 
             cost = calculate_transfer_cost(
@@ -33,7 +34,6 @@ def optimize_routes(volume_gb, max_latency):
                 route["cost_per_gb"]
             )
 
-            # Estimate transfer time
             transfer_time = estimate_transfer_time(
                 volume_gb,
                 route["bandwidth"]
@@ -45,7 +45,6 @@ def optimize_routes(volume_gb, max_latency):
                 "destination": route["destination"],
                 "cost": cost,
                 "predicted_latency": predicted_latency,
-                "original_latency": route["latency"],
                 "bandwidth": route["bandwidth"],
                 "availability": route["availability"],
                 "packet_loss": route["packet_loss"],
@@ -59,16 +58,17 @@ def optimize_routes(volume_gb, max_latency):
     if not eligible_routes:
         return None
 
-    # Calculate weighted route scores
     scored_routes = calculate_route_scores(eligible_routes)
 
-    # Select highest-scoring route
     scored_routes.sort(
         key=lambda route: route["route_score"],
         reverse=True
     )
 
-    return scored_routes[0]
+    return {
+        "recommended_route": scored_routes[0],
+        "all_routes": scored_routes
+    }
 
 
 if __name__ == "__main__":
@@ -77,32 +77,17 @@ if __name__ == "__main__":
 
     if result:
 
-        print("\n===== DataRoute AI Recommendation =====")
+        print("\nRecommended Route:")
+        print(result["recommended_route"]["name"])
 
-        print("Recommended Route:", result["name"])
-        print("Source:", result["source"])
-        print("Destination:", result["destination"])
+        print("\nAll Eligible Routes:")
 
-        print("Estimated Cost: $", result["cost"])
-
-        print(
-            "Predicted Latency:",
-            result["predicted_latency"],
-            "ms"
-        )
-
-        print("Bandwidth:", result["bandwidth"], "Mbps")
-
-        print("Route Score:", result["route_score"], "/ 100")
-
-        print("\nEstimated Transfer Time:")
-
-        print("Hours:", result["transfer_time"]["hours"])
-        print("Minutes:", result["transfer_time"]["minutes"])
-        print(
-            "Seconds:",
-            result["transfer_time"]["remaining_seconds"]
-        )
+        for route in result["all_routes"]:
+            print(
+                route["name"],
+                "| Score:",
+                route["route_score"]
+            )
 
     else:
         print("No suitable route found!")

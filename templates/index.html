@@ -15,6 +15,67 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 
+    <style>
+        .destination-panel {
+            margin-top: 24px;
+        }
+
+        .destination-summary {
+            margin: 20px 0;
+        }
+
+        .destination-summary .summary-card {
+            padding: 18px;
+        }
+
+        .destination-summary .summary-card h2 {
+            font-size: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .destination-chart-panel {
+            margin-bottom: 20px;
+        }
+
+        .destination-table-wrap {
+            margin-top: 18px;
+        }
+
+        .destination-best-row {
+            background: #effaf5;
+        }
+
+        .destination-best-badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #e4f7ee;
+            color: #16835f;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .destination-normal-badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #eef3f9;
+            color: #53657c;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .destination-note {
+            margin-top: 14px;
+        }
+
+        @media (max-width: 700px) {
+            .destination-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
 </head>
 
 <body>
@@ -35,7 +96,6 @@
             </div>
 
         </div>
-
 
         <p class="nav-label">WORKSPACE</p>
 
@@ -63,7 +123,6 @@
 
         </nav>
 
-
         <div class="sidebar-bottom">
 
             <div class="sidebar-footer">
@@ -71,7 +130,7 @@
                 <span class="status-dot"></span>
                 System Operational
 
-                <small>Simulation Environment</small>
+                <small>Optimizer simulation · DNS dataset connected</small>
 
             </div>
 
@@ -83,7 +142,6 @@
     <!-- MAIN CONTENT -->
 
     <main class="main-content">
-
 
         <!-- TOPBAR -->
 
@@ -105,22 +163,17 @@
 
             </div>
 
-
             <div class="environment">
                 <span class="status-dot"></span>
-                DEMO MODE
+                OPTIMIZER: DEMO DATA
             </div>
 
         </header>
 
 
-
         <!-- OVERVIEW PAGE -->
 
         <section class="page-section active" id="overviewView">
-
-
-            <!-- KPI CARDS -->
 
             <div class="summary-grid">
 
@@ -137,7 +190,6 @@
 
                 </div>
 
-
                 <div class="summary-card">
 
                     <div class="card-top">
@@ -147,10 +199,9 @@
 
                     <h2>Active</h2>
 
-                    <span>ML + Weighted Scoring</span>
+                    <span>Existing Route Optimizer</span>
 
                 </div>
-
 
                 <div class="summary-card">
 
@@ -164,7 +215,6 @@
                     <span>Latency Regression</span>
 
                 </div>
-
 
                 <div class="summary-card">
 
@@ -182,11 +232,7 @@
             </div>
 
 
-
-            <!-- OVERVIEW CONTENT -->
-
             <div class="overview-grid">
-
 
                 <div class="panel overview-recommendation">
 
@@ -197,10 +243,9 @@
                             <h2>Best Matching Route</h2>
                         </div>
 
-                        <span class="result-status">ML POWERED</span>
+                        <span class="result-status">OPTIMIZER</span>
 
                     </div>
-
 
                     <div id="overviewRecommendation" class="overview-empty">
 
@@ -222,7 +267,6 @@
                 </div>
 
 
-
                 <div class="panel quick-actions">
 
                     <div class="panel-heading">
@@ -233,7 +277,6 @@
                         </div>
 
                     </div>
-
 
                     <button class="action-card" data-go="optimizer">
 
@@ -248,7 +291,6 @@
 
                     </button>
 
-
                     <button class="action-card" data-go="comparison">
 
                         <span class="action-icon">◈</span>
@@ -261,7 +303,6 @@
                         <span class="action-arrow">→</span>
 
                     </button>
-
 
                     <button class="action-card" data-go="analytics">
 
@@ -281,7 +322,6 @@
             </div>
 
 
-
             <!-- RECENT ACTIVITY -->
 
             <div class="panel activity-panel">
@@ -297,7 +337,6 @@
 
                 </div>
 
-
                 <div id="activityList" class="activity-list">
 
                     <div class="activity-empty">
@@ -308,18 +347,14 @@
 
             </div>
 
-
         </section>
-
 
 
         <!-- OPTIMIZER PAGE -->
 
         <section class="page-section" id="optimizerView">
 
-
             <div class="content-grid">
-
 
                 <div class="panel">
 
@@ -331,7 +366,6 @@
                         </div>
 
                     </div>
-
 
                     <form id="optimizationForm">
 
@@ -358,7 +392,6 @@
 
                         </div>
 
-
                         <div class="form-group">
 
                             <label for="latency">
@@ -382,18 +415,15 @@
 
                         </div>
 
-
                         <button type="submit" id="optimizeButton">
                             Run Optimization <span>→</span>
                         </button>
 
                     </form>
 
-
                     <div id="message" class="message"></div>
 
                 </div>
-
 
 
                 <!-- RESULT -->
@@ -411,7 +441,6 @@
 
                     </div>
 
-
                     <div id="resultContent" class="empty-state">
 
                         <div class="empty-icon">⇄</div>
@@ -427,12 +456,9 @@
 
                 </div>
 
-
             </div>
 
-
         </section>
-
 
 
         <!-- COMPARISON PAGE -->
@@ -458,7 +484,6 @@
 
                 </div>
 
-
                 <div id="comparisonSection">
 
                     <div class="empty-state">
@@ -481,11 +506,9 @@
         </section>
 
 
-
         <!-- ANALYTICS PAGE -->
 
         <section class="page-section" id="analyticsView">
-
 
             <div class="analytics-heading">
 
@@ -507,6 +530,7 @@
             </div>
 
 
+            <!-- EXISTING OPTIMIZER CHARTS -->
 
             <div id="analyticsEmpty" class="analytics-empty">
 
@@ -516,7 +540,7 @@
 
                 <p>
                     Run an optimization request to generate
-                    performance charts.
+                    route performance charts.
                 </p>
 
                 <button class="secondary-button" data-go="optimizer">
@@ -526,9 +550,7 @@
             </div>
 
 
-
             <div id="analyticsContent" class="analytics-grid" hidden>
-
 
                 <article class="panel chart-panel">
 
@@ -542,7 +564,6 @@
                     </div>
 
                 </article>
-
 
 
                 <article class="panel chart-panel">
@@ -559,7 +580,6 @@
                 </article>
 
 
-
                 <article class="panel chart-panel">
 
                     <div class="chart-heading">
@@ -572,7 +592,6 @@
                     </div>
 
                 </article>
-
 
 
                 <article class="panel chart-panel">
@@ -588,18 +607,155 @@
 
                 </article>
 
-
             </div>
 
 
+            <!-- NEW COLLECTED DNS DATA SECTION -->
+
+            <section class="panel destination-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <p class="section-label">COLLECTED NETWORK DATA</p>
+
+                        <h2>DNS Destination Performance</h2>
+
+                        <p class="panel-description">
+                            Comparison generated from the processed destination dataset.
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="secondary-button"
+                        id="refreshDestinationData"
+                    >
+                        Refresh Data ↻
+                    </button>
+
+                </div>
+
+
+                <div id="destinationLoading" class="analytics-empty">
+                    Loading collected destination measurements...
+                </div>
+
+
+                <div id="destinationError"
+                     class="message message-error"
+                     hidden>
+                </div>
+
+
+                <div id="destinationContent" hidden>
+
+                    <!-- KPI CARDS -->
+
+                    <div class="summary-grid destination-summary">
+
+                        <div class="summary-card">
+
+                            <p>Total Measurements</p>
+
+                            <h2 id="destinationTotalMeasurements">--</h2>
+
+                            <span>Records in processed dataset</span>
+
+                        </div>
+
+
+                        <div class="summary-card">
+
+                            <p>Destinations Compared</p>
+
+                            <h2 id="destinationCount">--</h2>
+
+                            <span>DNS root destinations</span>
+
+                        </div>
+
+
+                        <div class="summary-card">
+
+                            <p>Lowest Average Latency</p>
+
+                            <h2 id="bestDestinationLatency">--</h2>
+
+                            <span id="bestDestinationName">
+                                Waiting for data
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- DESTINATION CHART -->
+
+                    <article class="panel chart-panel destination-chart-panel">
+
+                        <div class="chart-heading">
+
+                            <h3>Average Latency by DNS Destination</h3>
+
+                            <p>Measured average latency in milliseconds (ms)</p>
+
+                        </div>
+
+                        <div class="chart-wrap">
+                            <canvas id="destinationLatencyChart"></canvas>
+                        </div>
+
+                    </article>
+
+
+                    <!-- DESTINATION TABLE -->
+
+                    <div class="table-container destination-table-wrap">
+
+                        <table>
+
+                            <thead>
+
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>DNS Destination</th>
+                                    <th>Measurements</th>
+                                    <th>Average Latency</th>
+                                    <th>Minimum Latency</th>
+                                    <th>Maximum Latency</th>
+                                    <th>Status</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="destinationTableBody"></tbody>
+
+                        </table>
+
+                    </div>
+
+
+                    <p class="data-disclaimer destination-note">
+                        Data source: processed destination_comparison.csv.
+                        These are collected DNS destination measurements, not direct
+                        cloud-to-cloud latency measurements. The dataset is historical,
+                        not a live cloud-provider telemetry feed.
+                    </p>
+
+                </div>
+
+            </section>
+
+
             <p class="data-disclaimer">
-                Note: Route metrics and prices are illustrative simulation
-                values and do not represent live cloud-provider telemetry.
+                The route cost and prediction charts above use the existing
+                optimizer's configured/model-based values. The DNS destination
+                section uses the separately collected destination dataset.
             </p>
 
-
         </section>
-
 
 
         <!-- FOOTER -->
@@ -608,10 +764,11 @@
 
             <span>DataRoute AI · Cloud Traffic Optimization</span>
 
-            <span>Machine Learning Powered Routing · Demo Environment</span>
+            <span>
+                Optimizer: illustrative route values · DNS: collected dataset
+            </span>
 
         </footer>
-
 
     </main>
 

@@ -3,3 +3,5 @@ __pycache__/
 venv/
 .venv/
 .env
+data/network_dataset/raw/data/hops.csv
+data/network_dataset/raw/data/pings-closest-dcs.csv

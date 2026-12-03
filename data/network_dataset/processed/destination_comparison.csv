@@ -1,0 +1,6 @@
+destination,total_measurements,average_latency,minimum_latency,maximum_latency
+e.root-servers.net,14683,16.9,0.19,2051.32
+d.root-servers.net,14759,26.53,0.25,9957.74
+c.root-servers.net,14794,41.96,0.33,915.82
+a.root-servers.net,14780,48.94,0.29,14392.79
+b.root-servers.net,14770,51.86,0.3,1180.96
