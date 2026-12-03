@@ -1,0 +1,31 @@
+{
+    "dataset": "multi_destination_data.csv",
+    "records": 73786,
+    "training_records": 59025,
+    "testing_records": 14761,
+    "target_transformation": "log1p",
+    "best_model": "Random Forest",
+    "results": {
+        "Dummy Baseline": {
+            "MAE": 28.9401,
+            "RMSE": 54.2716,
+            "R2_Score": -0.134
+        },
+        "Random Forest": {
+            "MAE": 27.3704,
+            "RMSE": 51.9442,
+            "R2_Score": -0.0389
+        },
+        "Extra Trees": {
+            "MAE": 27.3786,
+            "RMSE": 51.9474,
+            "R2_Score": -0.039
+        }
+    },
+    "features": [
+        "destination",
+        "hour",
+        "day_of_week"
+    ],
+    "target": "average_latency_ms"
+}
