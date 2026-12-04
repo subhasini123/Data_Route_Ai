@@ -1,13 +1,16 @@
 from modules.optimizer import optimize_routes
+from modules.route_manager import load_routes
+from modules.health_monitor import monitor_routes
+
 import math
 import csv
+import json
+import os
 import joblib
 import pandas as pd
 
 from pathlib import Path
 from flask import Flask, request, jsonify, render_template
-
-
 
 
 # ==========================================
@@ -17,6 +20,39 @@ from flask import Flask, request, jsonify, render_template
 app = Flask(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent
+
+# Persistent storage for the latest latency limit
+LATENCY_STATE_PATH = BASE_DIR / "data" / "last_latency_limit.json"
+
+
+def save_latency_limit(value):
+    LATENCY_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+    temp_path = LATENCY_STATE_PATH.with_suffix(".tmp")
+
+    with open(temp_path, "w", encoding="utf-8") as state_file:
+        json.dump({"max_latency": float(value)}, state_file)
+
+    temp_path.replace(LATENCY_STATE_PATH)
+
+
+def load_latency_limit():
+    try:
+        with open(LATENCY_STATE_PATH, "r", encoding="utf-8") as state_file:
+            saved_state = json.load(state_file)
+
+        value = float(saved_state["max_latency"])
+
+        return value if math.isfinite(value) and value > 0 else None
+
+    except (
+        FileNotFoundError,
+        KeyError,
+        TypeError,
+        ValueError,
+        json.JSONDecodeError
+    ):
+        return None
 
 
 # ==========================================
@@ -71,7 +107,6 @@ else:
 
 @app.route("/")
 def home():
-
     return render_template("index.html")
 
 
@@ -126,8 +161,25 @@ def optimize():
             return jsonify({
                 "error": "Values must be greater than zero"
             }), 400
-        print("SELECTED CLOUDS:", source_cloud, destination_cloud)
-        print("OPTIMIZER FILE:", optimize_routes.__module__)
+
+        # Save the latest selected latency limit
+        save_latency_limit(max_latency)
+
+        app.logger.info(
+            "Saved selected max latency limit: %s ms",
+            max_latency
+        )
+
+        app.logger.warning(
+            "SELECTED CLOUDS: %s -> %s",
+            source_cloud,
+            destination_cloud
+        )
+
+        app.logger.warning(
+            "OPTIMIZER FILE: %s",
+            optimize_routes.__module__
+        )
 
         # Pass selected clouds to optimizer
         result = optimize_routes(
@@ -168,6 +220,91 @@ def optimize():
 
         return jsonify({
             "error": "An internal server error occurred"
+        }), 500
+
+
+# ==========================================
+# ROUTE HEALTH MONITORING API
+# ==========================================
+
+@app.route("/api/route-health", methods=["GET"])
+def route_health():
+
+    try:
+        # Load configured cloud routes
+        routes = load_routes()
+
+        # Check health of every route
+        health_results = monitor_routes(routes)
+
+        # Read the latest saved latency limit
+        selected_max_latency = load_latency_limit()
+
+        app.logger.info(
+            "Route health using selected max latency: %s",
+            selected_max_latency
+        )
+
+        # Apply the latest selected latency limit
+        if selected_max_latency is not None:
+
+            for route in health_results:
+
+                route.setdefault("health_reasons", [])
+
+                # Remove old latency-limit messages
+                route["health_reasons"] = [
+                    reason for reason in route["health_reasons"]
+                    if reason != "Exceeds selected latency limit"
+                ]
+
+                if float(route.get("latency", 0)) > selected_max_latency:
+
+                    route["health_status"] = "Unavailable"
+
+                    route["health_reasons"].append(
+                        "Exceeds selected latency limit"
+                    )
+
+                    route["is_healthy"] = False
+
+        # Count routes by health status
+        healthy_count = sum(
+            1 for route in health_results
+            if route["health_status"] == "Healthy"
+        )
+
+        degraded_count = sum(
+            1 for route in health_results
+            if route["health_status"] == "Degraded"
+        )
+
+        unavailable_count = sum(
+            1 for route in health_results
+            if route["health_status"] == "Unavailable"
+        )
+
+        return jsonify({
+            "success": True,
+            "total_routes": len(health_results),
+            "healthy_routes": healthy_count,
+            "degraded_routes": degraded_count,
+            "unavailable_routes": unavailable_count,
+            "selected_max_latency": selected_max_latency,
+            "routes": health_results,
+            "data_source": "Configured route metrics",
+            "note": (
+                "Health status is calculated using configured "
+                "route metrics, not live network measurements."
+            )
+        }), 200
+
+    except Exception:
+        app.logger.exception("Route health monitoring failed")
+
+        return jsonify({
+            "success": False,
+            "error": "Unable to check route health."
         }), 500
 
 
@@ -592,7 +729,6 @@ def historical_predictions():
 
 # ==========================================
 # RUN FLASK APPLICATION
-# IMPORTANT: KEEP THIS AT THE VERY END
 # ==========================================
 
 if __name__ == "__main__":
@@ -604,8 +740,8 @@ if __name__ == "__main__":
         print(rule)
 
     app.run(
-        host="127.0.0.1",
-        port=5000,
-        debug=True,
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000)),
+        debug=False,
         use_reloader=False
     )

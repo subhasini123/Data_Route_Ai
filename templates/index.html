@@ -74,7 +74,13 @@
                 grid-template-columns: 1fr;
             }
         }
-    </style>
+
+@media(max-width:700px) {
+    .health-kpis { grid-template-columns: repeat(2, 1fr); }
+    .health-table-wrap { overflow-x: auto; }
+}
+
+</style>
 
 </head>
 
@@ -120,6 +126,8 @@
                 <span>▥</span>
                 Performance Analytics
             </button>
+           
+
 
         </nav>
 
@@ -216,8 +224,10 @@
 
                 </div>
 
+
                 <div class="summary-card">
 
+                    
                     <div class="card-top">
                         <span>Eligible Routes</span>
                         <div class="card-icon orange">⇄</div>
@@ -778,8 +788,7 @@
 
         </section>
 
-
-        <!-- FOOTER -->
+      <!-- FOOTER -->
 
         <footer class="footer">
 
@@ -794,7 +803,6 @@
     </main>
 
 </div>
-
 
 <script src="{{ url_for('static', filename='script.js') }}" defer></script>
 
