@@ -5,3 +5,6 @@ venv/
 .env
 data/network_dataset/raw/data/hops.csv
 data/network_dataset/raw/data/pings-closest-dcs.csv
+# Unused experimental DNS models
+ml_model/dns_latency_model.pkl
+ml_model/dns_latency_improved_model.pkl
