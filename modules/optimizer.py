@@ -5,7 +5,12 @@ from modules.transfer_estimator import estimate_transfer_time
 from ml_model.predict import predict_latency
 
 
-def optimize_routes(volume_gb, max_latency):
+def optimize_routes(
+    volume_gb,
+    max_latency,
+    source_cloud,
+    destination_cloud
+):
 
     if volume_gb <= 0 or max_latency <= 0:
         raise ValueError("Inputs must be greater than zero")
@@ -16,6 +21,13 @@ def optimize_routes(volume_gb, max_latency):
     for route in routes:
 
         if not route["enabled"]:
+            continue
+
+        # Match selected source and destination
+        if route["source"] != source_cloud:
+            continue
+
+        if route["destination"] != destination_cloud:
             continue
 
         predicted_latency = predict_latency(
@@ -69,25 +81,3 @@ def optimize_routes(volume_gb, max_latency):
         "recommended_route": scored_routes[0],
         "all_routes": scored_routes
     }
-
-
-if __name__ == "__main__":
-
-    result = optimize_routes(100, 50)
-
-    if result:
-
-        print("\nRecommended Route:")
-        print(result["recommended_route"]["name"])
-
-        print("\nAll Eligible Routes:")
-
-        for route in result["all_routes"]:
-            print(
-                route["name"],
-                "| Score:",
-                route["route_score"]
-            )
-
-    else:
-        print("No suitable route found!")

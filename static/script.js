@@ -195,13 +195,17 @@ document.addEventListener("DOMContentLoaded", function () {
                     "Content-Type": "application/json"
                 },
 
-                body: JSON.stringify({
+            body: JSON.stringify({
 
-                    volume_gb: volume,
+    volume_gb: volume,
 
-                    max_latency: latency
+    max_latency: latency,
 
-                })
+    source_cloud: document.getElementById("sourceCloud").value,
+
+    destination_cloud: document.getElementById("destinationCloud").value
+
+})
 
             });
 

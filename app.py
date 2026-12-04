@@ -1,3 +1,4 @@
+from modules.optimizer import optimize_routes
 import math
 import csv
 import joblib
@@ -6,7 +7,7 @@ import pandas as pd
 from pathlib import Path
 from flask import Flask, request, jsonify, render_template
 
-from modules.optimizer import optimize_routes
+
 
 
 # ==========================================
@@ -82,7 +83,6 @@ def home():
 def optimize():
 
     try:
-
         data = request.get_json()
 
         if not data:
@@ -93,54 +93,77 @@ def optimize():
         volume_gb = float(data.get("volume_gb", 0))
         max_latency = float(data.get("max_latency", 0))
 
-        if not math.isfinite(volume_gb) or not math.isfinite(max_latency):
+        source_cloud = str(
+            data.get("source_cloud", "")
+        ).strip()
 
+        destination_cloud = str(
+            data.get("destination_cloud", "")
+        ).strip()
+
+        allowed_clouds = [
+            "AWS",
+            "Microsoft Azure",
+            "Google Cloud"
+        ]
+
+        if source_cloud not in allowed_clouds:
+            return jsonify({
+                "error": "Please select a valid source cloud"
+            }), 400
+
+        if destination_cloud not in allowed_clouds:
+            return jsonify({
+                "error": "Please select a valid destination cloud"
+            }), 400
+
+        if not math.isfinite(volume_gb) or not math.isfinite(max_latency):
             return jsonify({
                 "error": "Inputs must be finite numbers"
             }), 400
 
         if volume_gb <= 0 or max_latency <= 0:
-
             return jsonify({
                 "error": "Values must be greater than zero"
             }), 400
+        print("SELECTED CLOUDS:", source_cloud, destination_cloud)
+        print("OPTIMIZER FILE:", optimize_routes.__module__)
 
-        result = optimize_routes(volume_gb, max_latency)
+        # Pass selected clouds to optimizer
+        result = optimize_routes(
+            volume_gb,
+            max_latency,
+            source_cloud,
+            destination_cloud
+        )
 
         if result is None:
-
             return jsonify({
-                "message": "No suitable route found!"
+                "message": "No suitable route found for the selected clouds and latency limit."
             }), 200
 
         best = result["recommended_route"]
 
         response = {
-
             "recommended_route": best["name"],
             "source": best["source"],
             "destination": best["destination"],
-
             "estimated_cost": best["cost"],
             "predicted_latency": best["predicted_latency"],
-
             "bandwidth": best["bandwidth"],
             "route_score": best["route_score"],
             "transfer_time": best["transfer_time"],
-
             "all_routes": result["all_routes"]
         }
 
         return jsonify(response), 200
 
-    except (ValueError, TypeError):
-
+    except (ValueError, TypeError) as error:
         return jsonify({
-            "error": "Please enter valid numeric values"
+            "error": str(error)
         }), 400
 
     except Exception:
-
         app.logger.exception("Route optimization failed")
 
         return jsonify({
