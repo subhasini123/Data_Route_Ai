@@ -3,7 +3,7 @@
 
 ## 📌 About the Project
 DataRoute AI is a smart cloud traffic optimization system designed to find suitable and cost-effective routes for transferring data between different cloud platforms like AWS, Microsoft Azure, and Google Cloud.
-dd
+
 It compares available network routes based on transfer cost, latency, and other network parameters to recommend a suitable route.
 
 ## 🎯 Objectives
