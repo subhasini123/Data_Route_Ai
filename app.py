@@ -55,10 +55,6 @@ def load_latency_limit():
         return None
 
 
-# ==========================================
-# DATASET AND MODEL PATHS
-# ==========================================
-
 DESTINATION_CSV = (
     BASE_DIR
     / "data"
