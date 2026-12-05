@@ -2,9 +2,6 @@ import pandas as pd
 import numpy as np
 from pathlib import Path
 
-# =========================================
-# 1. LOAD DATASET
-# =========================================
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -26,9 +23,6 @@ print("\nDataset loaded successfully!")
 print("Total records:", len(df))
 
 
-# =========================================
-# 2. PREPROCESS TIMESTAMP
-# =========================================
 
 df["measurement_time_utc"] = pd.to_datetime(
     df["measurement_time_utc"],
@@ -53,9 +47,6 @@ df = df.dropna(
 df = df.sort_values("measurement_time_utc")
 
 
-# =========================================
-# 3. CHECK REPEATED PROBE MEASUREMENTS
-# =========================================
 
 print("\n--- PROBE ANALYSIS ---")
 
